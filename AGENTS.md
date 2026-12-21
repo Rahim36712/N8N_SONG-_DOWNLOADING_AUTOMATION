@@ -2,6 +2,25 @@
 
 Windows-only local music downloader: Flask API (`app.py`) + yt-dlp engine (`download_song.py`) + one monolithic frontend (`templates/index.html`, no build step). Owner machine: user `RJ`.
 
+## Current visual direction (2026-11-18)
+
+The user's latest design request supersedes the historical olive-only palette
+below: coordinated white, red, blue, light green, and yellow; selective glass
+surfaces; a hero; persistent playback dock; clear song browsing; and motion.
+Comfortaa/Nastaliq, local assets, API compatibility, and performance guards remain.
+Small dock/popover backdrop filters are intentional; avoid full-screen blur.
+
+- `static/chroma.css` skins existing components. Load it after the template's
+  inline style and listening.css; load `static/experience.css` after chroma.css.
+- `static/experience.js` adds the hero, bounded quick picks, library search/format
+  filters, and floating dock. Load after listening.js. It uses the existing App
+  state and audio element. Filtering must not reorder/mutate App.library indices.
+- Visible order is hero, quick picks, library, studio. The dock hides and becomes
+  inert for fullscreen and native dialogs. Motion respects reduced-motion and
+  visibility; never create another audio element/context for the dock.
+- Accent preferences use auradisc-color-theme. Browser QA is in
+  tests/browser_experience.cjs, alongside the existing studio and DPI suites.
+
 ## Commands
 
 ```powershell
@@ -43,6 +62,22 @@ The frontend ships this design — keep it intact in any UI work:
 - Library items carry no artwork URL — the disc label is drawn procedurally from title/artist; don't expect a thumbnail field.
 - `01-AuraDisc Pro - Player.html` at repo root is an untracked static mockup kept as historical design reference only — it is not app code; don't wire it up or commit it as part of the app.
 - n8n: `n8n_workflow.json` (form → batch API) and `n8n_watch_workflow.json` (cron → `/api/watch/sync`). Keep `/api/*` request/response shapes backward compatible.
+
+## Optional listening views (2026-11)
+
+- `static/listening.js` owns the Receiver/Vinyl/Room/Visualizer chooser, shared
+  lazy Web Audio source/analyser, fullscreen listening, karaoke atmosphere,
+  preferences, and the single animation loop. `static/listening.css` styles it.
+- `static/listening-scene.js` provides `AuraScene.create()` for procedural vinyl
+  and room scenes. It has no animation loop/audio context of its own; its caller
+  updates/disposes it. `static/coverflow-3d.js` progressively enhances the existing
+  carousel while its DOM retains interactions and accessibility.
+- Keep the vendored r128 runtime compatible; the separate Three.js source folder
+  is not an app dependency. Call `AuraListening.onFullscreenChange` on both tab
+  changes and modal dismissal, including native browser fullscreen exits.
+- Preview-only `--signal --artwork` options generate synthetic audio/artwork.
+  `tests/browser_listening.cjs` verifies new views using that isolated server.
+  Preserve the direct audio output path and retry context resumes after failures.
 
 ## Data locations (outside repo, do not commit)
 

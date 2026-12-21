@@ -733,6 +733,53 @@ def api_watch_sync():
     })
 
 
+@app.get("/api/health")
+def app_health():
+    return jsonify(app="auradisc-pro", status="ready")
+
+
+@app.route("/api/settings/music-folder", methods=["GET", "POST"])
+def music_folder_settings():
+    if request.method == "GET":
+        return jsonify(status="success", music_dir=download_song.get_dirs()["music"])
+    data = request.get_json() or {}
+    folder = data.get("music_dir")
+    if not isinstance(folder, str) or not folder.strip() or any(ord(c) < 32 for c in folder):
+        return jsonify(status="error", error="Enter an existing absolute folder path"), 400
+    folder = os.path.normpath(os.path.expanduser(folder.strip()))
+    if not os.path.isabs(folder) or not os.path.isdir(folder):
+        return jsonify(status="error", error="Choose an existing folder using its full path"), 400
+    with JOBS_LOCK:
+        if any(j["status"] in ("queued", "running") for j in JOBS.values()):
+            return jsonify(status="error", error="Wait for downloads to finish before changing folders"), 409
+        try:
+            import tempfile
+            with tempfile.TemporaryFile(dir=folder):
+                pass
+            cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
+            config = {}
+            if os.path.exists(cfg_path):
+                with open(cfg_path, encoding="utf-8") as handle:
+                    config = json.load(handle)
+            if not isinstance(config, dict):
+                raise ValueError("config.json must contain an object")
+            config["music_dir"] = folder
+            # Lyrics belong to the selected library, not the previous folder.
+            config["lyrics_dir"] = None
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=os.path.dirname(cfg_path), delete=False) as handle:
+                temp_path = handle.name
+                json.dump(config, handle, indent=2)
+            try:
+                os.replace(temp_path, cfg_path)
+            finally:
+                if os.path.exists(temp_path):
+                    os.unlink(temp_path)
+            download_song._CONFIG_CACHE = None
+        except (OSError, ValueError) as error:
+            return jsonify(status="error", error=f"Could not save folder: {error}"), 400
+    return jsonify(status="success", music_dir=folder)
+
+
 @app.route("/api/system_info", methods=["GET"])
 def api_system_info():
     dirs = download_song.get_dirs()

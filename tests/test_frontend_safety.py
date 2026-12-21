@@ -17,15 +17,20 @@ def test_frontend_assets_are_local():
     assets = [n.get('src') for n in soup.select('script[src]')]
     assets += [n.get('href') for n in soup.select('link[href]')]
     assert assets and all(url.startswith('/static/') for url in assets)
+    root = TEMPLATE.parents[1]
+    assert all((root / url.lstrip('/')).is_file() for url in assets)
 
 
-def test_inline_javascript_parses():
+def test_frontend_javascript_parses():
     node = shutil.which('node')
     if not node:
         pytest.skip('Node is not available for JS syntax verification')
     soup = BeautifulSoup(TEMPLATE.read_text(encoding='utf-8'), 'html.parser')
-    for script in soup.find_all('script', src=False):
-        result = subprocess.run([node, '--check'], input=script.get_text(),
+    scripts = [script.get_text() for script in soup.find_all('script', src=False)]
+    scripts += [(TEMPLATE.parents[1] / script['src'].lstrip('/')).read_text(encoding='utf-8')
+                for script in soup.select('script[src]') if '/vendor/' not in script['src']]
+    for script in scripts:
+        result = subprocess.run([node, '--check'], input=script,
                                 text=True, encoding='utf-8', capture_output=True, timeout=10)
         assert result.returncode == 0, result.stderr
 

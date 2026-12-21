@@ -2,18 +2,61 @@
 
 <div align="center">
 
-![Design Theme](https://img.shields.io/badge/Design_Theme-White_%26_Olive_Green-6B8E23?style=for-the-badge)
+![Design Theme](https://img.shields.io/badge/Design_Theme-White_Red_Blue-3478E5?style=for-the-badge)
 [![Python 3](https://img.shields.io/badge/Language-Python%203.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org/)
 [![Flask API](https://img.shields.io/badge/Framework-Flask-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![yt-dlp](https://img.shields.io/badge/Engine-yt--dlp-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://github.com/yt-dlp/yt-dlp)
 [![Three.js](https://img.shields.io/badge/3D-Three.js_WebGL-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
 [![n8n Orchestrator](https://img.shields.io/badge/Orchestrator-n8n-FF6F61?style=for-the-badge&logo=n8n&logoColor=white)](https://n8n.io/)
-[![Pytest Tests](https://img.shields.io/badge/Tests-68%20Passed-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Pytest Tests](https://img.shields.io/badge/Tests-77%20Passed-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
 [![Windows](https://img.shields.io/badge/OS-Windows-0078D6?style=for-the-badge&logo=windows11&logoColor=white)](https://microsoft.com/)
 
-**A local music downloader and cream-and-olive hi-fi receiver, with a Coverflow deck, fullscreen karaoke, and n8n automation — for Windows.**
+**A colorful personal music space with a floating playback dock, searchable library, interactive 3D studio, fullscreen karaoke, and n8n automation — for Windows.**
 
 Current audit fixes, verification instructions, and remaining runtime limits: [Implementation notes](IMPLEMENTATION_NOTES.md).
+
+### Your collection, within reach
+
+The home screen uses a coordinated white/red/blue palette with light-green and
+yellow accents. Start listening from the hero or a quick-pick card, then browse
+the library with title/artist search and format filters. The frosted floating
+dock keeps play/pause, track switching, seeking, and Up Next available while you
+browse. Volume is also available in the desktop dock and existing player.
+
+Home / Library / Studio navigation moves directly between sections. The accent
+picker offers red, blue, green, and yellow variants. Entrances, artwork changes,
+pointer tilt, playback-linked record motion, and button feedback respect reduced
+motion. The dock hides for dialogs so their controls retain keyboard focus.
+
+![Colorful home with synthetic artwork](assets/colorful-home.png)
+
+### Interactive listening views
+
+The listening studio now opens in **Vinyl**, with a detailed rounded turntable,
+oak grain, soft shadows, and an audio-reactive frequency halo. Choose **Studio**,
+**Detail**, or **Overhead** to inspect it; **Save visual** exports the current
+scene as a PNG. The player remembers your selected view after this first visit.
+The furnished room adds acoustic wall slats, a rug, and a floor lamp. Visualizer
+now offers five styles, including **Frequency landscape** and **Resonance rings**.
+The instrument strip shows artwork, measured frequency energy, and track timing.
+
+Use the view buttons above the player to switch between **Receiver**, **Vinyl**,
+**Listening room**, and **Visualizer**. Vinyl adds a grooved 3D record, current
+artwork label, and a tonearm that follows playback. The room adds a stereo console,
+framed artwork, and bass-reactive speakers. The receiver's album deck now has lit
+3D jackets and reflections, with the original keyboard and drag controls.
+
+Visualizer offers **Vintage spectrum**, **Oscilloscope ribbon**, and **Particle
+orbit**, driven by the playing audio. Choose **Open listening mode** for fullscreen
+views with the existing transport controls. In fullscreen Lyrics, **Atmosphere**
+adds a soft background coloured by the artwork. Lyrics remain fullscreen-only.
+
+**Low power** reduces scene detail and resolution. Reduced-motion preferences are
+respected; animations pause offscreen and in hidden tabs. Missing artwork receives
+a procedural label, and devices without WebGL retain playback and the CSS album
+deck. All assets are served locally; no new production dependencies are required.
+
+![Listening room with synthetic preview artwork](assets/listening-room.png)
 
 [Features](#-key-features) • [Visual Previews](#-visual-previews) • [Architecture](#-system-architecture) • [Matching Pipeline](#-hybrid-matching--format-pipeline) • [API Reference](#-api-reference) • [Setup](#-installation--setup)
 
@@ -25,7 +68,7 @@ Current audit fixes, verification instructions, and remaining runtime limits: [I
 
 <div align="center">
 
-### Current Retro Receiver (synthetic preview tracks)
+### Historical Retro Receiver (synthetic preview tracks)
 ![Cream-and-olive retro receiver](assets/retro_receiver_preview.jpg)
 
 The remaining screenshots below are historical and may show superseded controls or quality labels.
@@ -213,6 +256,14 @@ Automatically installs Python dependencies, FFmpeg (via winget), and n8n.
 pip install -r requirements.txt
 python app.py            # -> Starts server on http://127.0.0.1:5000
 ```
+
+### Choose your songs folder
+
+Click **Music Folder** in the top bar, paste an existing full folder path, and click **Save folder**. The library reloads and future downloads use that folder. Files are not moved; only songs directly inside the folder are listed. Finish downloads before switching. The choice persists in local `config.json`; lyrics use `.lyrics` inside the chosen folder. The archive, log and index retain their current locations.
+
+Launch using the **Auto Song Downloader** desktop shortcut or **Start Downloader.bat**. AuraDisc opens in its own Windows window using pywebview and Microsoft Edge WebView2. The launcher waits for the local server and reuses it when available. Desktop preferences persist in AuraDisc's own WebView profile under `%LOCALAPPDATA%\AuraDisc`. Browser preferences are stored separately. The same folder contains `server.log`.
+
+The hero, artwork transitions, library filters, album drag and studio camera use GSAP 3.15.0 and its locally bundled plugins. See the [GSAP license](https://gsap.com/standard-license).
 
 ### 3. Run Automated Tests
 ```powershell

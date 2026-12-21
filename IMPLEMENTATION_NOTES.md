@@ -1,5 +1,103 @@
 # AuraDisc Pro: reliability and retro UI pass
 
+## Colorful listening experience — 2026-11-18
+
+- Replaced the old palette direction with the user's coordinated white, red,
+  blue, light-green, and yellow request. Added selective frosted surfaces and
+  higher-contrast actions. Four persisted accent variants replace the old menu.
+- Added a hero with actual collection artwork, up to four real quick picks,
+  library search and format chips, and a fixed playback dock with native seek and
+  volume inputs, previous/next, shuffle, lyrics, and a bounded Up Next popover.
+  Hero/picks/library precede the optional studio. All controls use the existing
+  audio/App state; filtering preserves indices and survives library rerenders.
+- Motion covers staggered entrances, track changes, pointer tilt, hover/press
+  feedback, and a playback-linked record label. Reduced motion disables it;
+  label motion pauses offscreen/hidden. The dock is hidden/inert for dialogs.
+- New files: static/chroma.css and static/experience.css/js. Three.js materials
+  now use white/blue/red/mint/yellow accents. No production dependencies added;
+  no backend, download logic, actual songs, commits, or pushes changed in this pass.
+- Fixed focus-held seek thumb updates, same-file metadata refresh, first-track
+  dock metadata, and narrow-phone artwork overflow during review.
+- Validation: 77 pytest checks; all studio/fallback/export browser checks; the
+  54-track suite at five DPRs; and tests/browser_experience.cjs covering hero,
+  quick picks, dock transport/seeking/volume/queue, filtered playback, formats,
+  same-file metadata updates, empty library, native/fullscreen dialogs, accent
+  persistence, 320/390px layouts, reduced motion, no page errors/external requests.
+
+## Listening studio redesign — 2026-11-18
+
+- The new studio opens in Vinyl on its first visit, then remembers the selected
+  view under auradisc-studio-view. Receiver is retained with an Explore studio
+  entry point. White/cream/olive colours and existing playback controls remain.
+- Rebuilt the scene with rounded bevelled plinths, procedural oak grain, machined
+  strobe details, grooved vinyl, soft cached shadows, a measured spectrum halo,
+  and restrained dust. The room adds acoustic slats, rug, lamp, and furnishings.
+- Studio/Detail/Overhead camera presets and Save visual PNG export work from
+  both 3D scenes and 2D visualizers. Added elapsed/remaining readouts, artwork,
+  and a measured spectrum level strip. Frequency landscape and Resonance rings
+  join the three existing visual styles with redesigned graphic compositions.
+- No production dependencies were added. One lazy audio context, visibility
+  gating, reduced-motion support, low-power detail, DPR caps, and disposal remain.
+- Verified 77 pytest checks, PNG signature/dimensions/content, camera buttons,
+  all five styles, playback, fullscreen, mobile, fallback/recovery cases, and the
+  54-track high-DPI suite at five display scales. Provider calls remain synthetic;
+  real music files and existing uncommitted backend work were not changed.
+
+## Optional 3D listening collection — 2026-11-17
+
+Follow-up: corrected the Coverflow canvas CSS size on high-DPI displays. Its
+drawing buffer already scales with DPR; without explicit CSS width/height the
+canvas also occupied that larger size in the page, misaligning covers and labels.
+`tests/browser_coverflow.cjs` uses a synthetic 54-track library at DPR 1, 1.25,
+1.5, 2, and 3, checks receiver/fullscreen canvas bounds, navigation, view switching,
+and resizing, and deliberately reinstates the old sizing to prove the regression
+is detected. Earlier three-track browser verification at DPR 1 missed this case.
+
+- Added Receiver / Vinyl / Listening room / Visualizer views. Uses the already
+  vendored Three.js r128; the separate Three.js source download is not installed
+  over the app's existing runtime. Backend/API/download behavior is unchanged.
+- Procedural turntable, artwork label, progress-driven articulated tonearm, eased
+  spin, frequency display, room console, and bass-reactive speaker cones. Album
+  browsing progressively enhances the existing accessible carousel with lit 3D
+  jackets and reflections; missing WebGL retains its CSS implementation.
+- Vintage spectrum, waveform ribbon, particle orbit, fullscreen listening mode,
+  and optional artwork-coloured karaoke atmosphere. One lazily created Web Audio
+  source feeds playback directly and analysis separately; failed context resumes
+  can be retried by another user gesture. Audio remains ordinary element playback
+  until a context can run. These are frequency-driven effects, not beat detection.
+- Optional code lives in static/listening.js, listening-scene.js, listening.css,
+  and coverflow-3d.js. Existing template controls and App state remain authoritative.
+  Fullscreen hooks include native browser exits. View/style/low-power preferences
+  persist locally. Rendering pauses offscreen/hidden, respects reduced motion,
+  caps DPR at 1.5, bounds visible album textures, and disposes scenes on switches.
+- Preserved all pre-existing uncommitted work, including music-folder settings,
+  launchers, and backend changes. No commits, pushes, or real-library changes.
+
+Validation: 77 pytest checks pass, including syntax checks for the new local
+scripts and asset existence. Python compilation and git diff --check pass.
+The isolated browser suite covers measured nonzero FFT data, artwork and escaped
+metadata, playback across view switches, carousel navigation, volume, fullscreen
+tab/native-exit transitions, karaoke, mobile sizing, persisted preferences,
+reduced motion, repeated mode switches, unsupported WebGL/Web Audio, missing
+artwork, and recovery after an initial rejected audio-context resume. The suite
+records page errors and external requests; both remain empty. Synthetic tracks
+and artwork are used; real downloads/providers and the user's songs are untouched.
+
+Reproduce browser checks with an installed Playwright and Chromium/Chrome:
+
+```powershell
+.venv\Scripts\python.exe tests/preview_server.py --signal --artwork
+# In a second terminal:
+node tests/browser_listening.cjs
+```
+
+Set PLAYWRIGHT_MODULE to an existing Playwright module directory and CHROME_PATH
+to a Chrome executable if needed. No browser test dependency was added to the app.
+Pass --clean to the preview server for plain screenshot titles; omit --artwork to
+exercise artwork fallbacks. Enter quit in the preview terminal to remove fixtures.
+
+---
+
 Updated 2026-10-06. Existing uncommitted Coverflow/artwork work was preserved.
 The historical standalone mockup and the real music library are not app fixtures.
 

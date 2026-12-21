@@ -7,6 +7,9 @@ import sys
 import tempfile
 import time
 import wave
+import math
+import struct
+import html as html_utils
 import threading
 from flask import render_template, request
 from werkzeug.serving import make_server
@@ -29,9 +32,15 @@ def main():
         def add_track(filename, title, artist):
             with wave.open(str(music / filename), 'wb') as audio:
                 audio.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
-                audio.writeframes(bytes(8000 * 2 * 12))
+                if '--signal' in sys.argv:
+                    # A quiet, deterministic test signal exercises real FFT data.
+                    samples = (int(3600 * (.65 * math.sin(2 * math.pi * 110 * n / 8000)
+                        + .35 * math.sin(2 * math.pi * 880 * n / 8000))) for n in range(8000 * 60))
+                    audio.writeframes(b''.join(struct.pack('<h', sample) for sample in samples))
+                else:
+                    audio.writeframes(bytes(8000 * 2 * 12))
             library.insert(0, {'filename': filename, 'title': title, 'artist': artist,
-                'format': 'WAV', 'size_mb': .18, 'duration_sec': 12, 'has_lyrics': True})
+                'format': 'WAV', 'size_mb': .18, 'duration_sec': 60 if '--signal' in sys.argv else 12, 'has_lyrics': True})
         add_track('After Hours.wav', 'After Hours', 'The Olive Quartet')
         add_track("Artist's Record.wav", "Artist's Record", 'Paper Sleeve')
         add_track('Plain Text.wav', 'Plain Text' if '--clean' in sys.argv else '<b data-audit="title">Plain Text</b>', 'Ampersand & Friends')
@@ -40,8 +49,25 @@ def main():
         ds.log_download = lambda *a: None
         ds.record_search = lambda *a: None
         ds.record_play = lambda *a: True
-        ds.get_all_sidecar_lyrics = lambda _: {'english': '[00:00.00] <b data-audit="lyric">Plain lyric</b>\n[00:03.00] The record keeps turning\n[00:06.00] Another evening at home'}
+        opening_lyric = 'Evening settles into sound' if '--clean' in sys.argv else '<b data-audit="lyric">Plain lyric</b>'
+        ds.get_all_sidecar_lyrics = lambda _: {'english': '[00:00.00] ' + opening_lyric + '\n[00:03.00] The record keeps turning\n[00:06.00] Another evening at home'}
         app.app.view_functions['api_artwork'] = lambda filename: ('', 404)
+        if '--artwork' in sys.argv:
+            def fixture_artwork(filename):
+                title = html_utils.escape(Path(filename).stem)
+                palettes = [('#d9e9ff', '#3478e5', '#b6d1fb'),
+                            ('#ffe8df', '#dc413b', '#ffc397'),
+                            ('#e3f1d9', '#304e78', '#c6e9a6'),
+                            ('#fff0b8', '#d8544c', '#f7c8b9')]
+                background, disc, label = palettes[sum(map(ord, filename)) % len(palettes)]
+                return (f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">'
+                    f'<rect width="640" height="640" fill="{background}"/>'
+                    f'<circle cx="320" cy="290" r="230" fill="{disc}"/>'
+                    f'<circle cx="320" cy="290" r="145" fill="{label}"/>'
+                    f'<circle cx="320" cy="290" r="75" fill="#e9e6d7"/>'
+                    f'<text x="320" y="570" text-anchor="middle" font-size="28" fill="#303c22">{title}</text></svg>',
+                    200, {'Content-Type': 'image/svg+xml'})
+            app.app.view_functions['api_artwork'] = fixture_artwork
         def preview_index():
             html = render_template('index.html')
             if request.args.get('figma') == '1':

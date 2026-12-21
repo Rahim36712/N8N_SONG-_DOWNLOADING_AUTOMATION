@@ -1,3 +1,5 @@
 Set WshShell = CreateObject("WScript.Shell")
-' Run Start Downloader.bat silently (0 = hidden window)
-WshShell.Run "cmd /c ""Start Downloader.bat""", 0, False
+Set Files = CreateObject("Scripting.FileSystemObject")
+Root = Files.GetParentFolderName(WScript.ScriptFullName)
+WshShell.CurrentDirectory = Root
+WshShell.Run """" & Root & "\.venv\Scripts\pythonw.exe"" """ & Root & "\launch_app.py""", 0, False

@@ -6,3 +6,4 @@ requests>=2.31
 beautifulsoup4>=4.12
 mutagen>=1.47
 spotipy>=2.24
+pywebview==6.2.1; sys_platform == 'win32'

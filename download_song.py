@@ -2307,9 +2307,9 @@ def _version_tuple(v):
 
 def get_system_diagnostics(dirs):
     """Check tool installation statuses and disk stats."""
-    def run_ver(cmd):
+    def run_ver(cmd, timeout=5):
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
             if r.returncode == 0:
                 line = r.stdout.strip().split("\n")[0]
                 return line[:60]
@@ -2320,7 +2320,8 @@ def get_system_diagnostics(dirs):
     py_ver = f"Python {sys.version.split()[0]}"
     ytdlp_ver = run_ver(["yt-dlp", "--version"])
     ffmpeg_ver = run_ver(["ffmpeg", "-version"])
-    spotdl_ver = run_ver([sys.executable, "-m", "spotdl", "--version"])
+    console_python = os.path.join(os.path.dirname(sys.executable), 'python.exe') if os.name == 'nt' else sys.executable
+    spotdl_ver = run_ver([console_python, "-m", "spotdl", "--version"], timeout=15)
 
     library = get_music_library(dirs)
     total_size_mb = sum(item["size_mb"] for item in library)
